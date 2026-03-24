@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Modern POS - Cafe System</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+
+    <!-- Bootstrap CSS v5.3.2 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@100..900&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #00e9fa;
+            --secondary-color: #fd0dfd;
+        }
+        body { font-family: "Noto Sans Thai", sans-serif; background-color: #f8f9fa; }
+        
+        /* Login Page */
+        #login-page {
+            display: flex; align-items: center; justify-content: center;
+            height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .login-card { background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); width: 100%; max-width: 400px; }
+
+        /* POS Style */
+        .card { transition: transform 0.3s ease, box-shadow 0.3s ease; cursor: pointer; border: none; border-radius: 12px; overflow: hidden; }
+        .card:hover { transform: translateY(-10px); box-shadow: 0 10px 20px rgba(0, 233, 250, 0.2); border: 1px solid var(--secondary-color); }
+        .product-img { height: 140px; object-fit: cover; }
+        
+        /* Sidebar Management */
+        .offcanvas { width: 400px !important; }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+
+<body>
+
+    <!-- 1. หน้า Login -->
+    <div id="login-page">
+        <div class="login-card">
+            <h2 class="text-center mb-4 fw-bold">Cafe Login</h2>
+            <div class="mb-3">
+                <label>Email</label>
+                <input type="email" id="login-email" class="form-control" placeholder="admin@cafe.com">
+            </div>
+            <div class="mb-3">
+                <label>Password</label>
+                <input type="password" id="login-pass" class="form-control">
+            </div>
+            <button class="btn btn-primary w-100 mb-2" onclick="authEmail()">Login with Email</button>
+            <hr>
+            <button class="btn btn-outline-danger w-100" onclick="authGoogle()">
+                <i class="fab fa-google me-2"></i> Sign in with Google
+            </button>
+        </div>
+    </div>
+
+    <!-- 2. หน้า Main POS -->
+    <div id="pos-page" class="hidden">
+        <nav class="navbar navbar-dark bg-dark px-3">
+            <span class="navbar-brand mb-0 h1">☕ Cafe Management System</span>
+            <div>
+                <button class="btn btn-outline-info me-2" data-bs-toggle="offcanvas" data-bs-target="#manageSidebar">
+                    <i class="fas fa-tasks"></i> จัดการสินค้า
+                </button>
+                <button class="btn btn-danger" onclick="logout()">Logout</button>
+            </div>
+        </nav>
+
+        <div class="container-fluid vh-100 mt-3">
+            <div class="row h-100">
+                <!-- ฝั่งเลือกสินค้า -->
+                <div class="col-md-8 p-3 overflow-auto">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h1>รายการอาหารและเครื่องดื่ม</h1>
+                        <div class="btn-group">
+                            <button class="btn btn-outline-primary active">ทั้งหมด</button>
+                            <button class="btn btn-outline-primary">กาแฟ</button>
+                            <button class="btn btn-outline-primary">เบเกอรี่</button>
+                        </div>
+                    </div>
+                    
+                    <div class="row row-cols-1 row-cols-md-3 g-4" id="product-grid">
+                        <!-- สินค้าจะถูก Render จาก Firestore ตรงนี้ -->
+                         <div class="col">
+                            <div class="card h-100" onclick="addToCart('มอคค่า', 50)">
+                                <img src="https://www.calforlife.com/image/food/Iced-Mocha-Coffee.jpg" class="product-img card-img-top">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">มอคค่า</h5>
+                                    <p class="text-primary fw-bold">50 ฿</p>
+                                </div>
+                            </div>
+                        </div>
+
+                         <div class="col">
+                            <div class="card h-100" onclick="addToCart('อเมกาโน', 50)">
+                                <img src="https://s359.kapook.com/pagebuilder/aa5ddfe9-01f8-43d1-a1fc-e93bb4325bc5.jpg" class="product-img card-img-top">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">อเมกาโน</h5>
+                                    <p class="text-primary fw-bold">50 ฿</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col">
+                            <div class="card h-100" onclick="addToCart('ลาเต้', 50)">
+                                <img src="https://image.makewebeasy.net/makeweb/m_1920x0/yTtDGqtuH/content/ice_Cappuccino_Coffee.jpg?v=202012190947" class="product-img card-img-top">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">ลาเต้</h5>
+                                    <p class="text-primary fw-bold">50 ฿</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col">
+                            <div class="card h-100" onclick="addToCart('คาปูชิโน่', 50)">
+                                <img src="https://www.nestleprofessional.co.th/sites/default/files/styles/np_recipe_detail/public/2023-04/BANNER_%E0%B8%84%E0%B8%B2%E0%B8%9B%E0%B8%B9%E0%B8%8A%E0%B8%B4%E0%B9%82%E0%B8%99%E0%B9%88%20%E0%B9%80%E0%B8%A2%E0%B9%87%E0%B8%99%20540x400%20px.jpg?itok=_jPfaN4n" class="product-img card-img-top">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">คาปูชิโน่</h5>
+                                    <p class="text-primary fw-bold">50 ฿</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col">
+                            <div class="card h-100" onclick="addToCart('มัคคิอาโต้', 50)">
+                                <img src="https://www.nestleprofessional.co.th/sites/default/files/styles/np_recipe_detail/public/2022-04/nescafe-iced-caramel-macchiato-540x400%20%281%29.jpg?itok=u3jWdrDl" class="product-img card-img-top">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">มัคคิอาโต้</h5>
+                                    <p class="text-primary fw-bold">50 ฿</p>
+                                </div>
+                            </div>
+                        </div>
+
+                         <div class="col">
+                            <div class="card h-100" onclick="addToCart('เอสเพรสโซ่', 50)">
+                                <img src="https://www.nestleprofessional.co.th/sites/default/files/styles/np_recipe_detail/public/2022-04/nescafe-iced-espresso-540x400.jpg?itok=cGl4pcYu" class="product-img card-img-top">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">เอสเพรสโซ่</h5>
+                                    <p class="text-primary fw-bold">50 ฿</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ฝั่งสรุปยอดเงิน (Cart) -->
+                <div class="col-md-4 bg-white border-start d-flex flex-column h-100 shadow-sm p-0">
+                    <h3 class="p-3 bg-light border-bottom m-0">รายการสั่งซื้อ</h3>
+                    <div class="flex-grow-1 p-3 overflow-auto">
+                        <table class="table align-middle">
+                            <tbody id="cart-items">
+                                <!-- รายการในรถเข็น -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="p-3 bg-light border-top">
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="fs-5">ยอดรวมทั้งหมด</span>
+                            <span class="fs-3 fw-bold text-danger" id="cart-total">0.00 บาท</span>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-6"><button class="btn btn-warning w-100 py-3">พักบิล</button></div>
+                            <div class="col-6"><button class="btn btn-outline-danger w-100 py-3" onclick="clearCart()">ยกเลิก</button></div>
+                            <div class="col-12"><button class="btn btn-success w-100 py-4 fs-3 fw-bold" onclick="openCheckout()">ชำระเงิน (Charge)</button></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Sidebar Manage สินค้า (Offcanvas) -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="manageSidebar">
+        <div class="offcanvas-header bg-dark text-white">
+            <h5 class="offcanvas-title">ระบบจัดการสินค้า</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body">
+            <button class="btn btn-success w-100 mb-4" data-bs-toggle="modal" data-bs-target="#addModal">
+                <i class="fas fa-plus"></i> เพิ่มสินค้าใหม่
+            </button>
+            
+            <h6>รายการสินค้าทั้งหมด</h6>
+            <div id="manage-list" class="list-group">
+                <!-- รายการ Edit/Delete จะแสดงตรงนี้ -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Modal เพิ่ม/แก้ไขสินค้า -->
+    <div class="modal fade" id="addModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">ข้อมูลสินค้า</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="prod-id">
+                    <div class="mb-3">
+                        <label>ชื่อสินค้า</label>
+                        <input type="text" id="prod-name" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label>ราคา (บาท)</label>
+                        <input type="number" id="prod-price" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label>URL รูปภาพ</label>
+                        <input type="text" id="prod-img" class="form-control" placeholder="https://...">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">ปิด</button>
+                    <button class="btn btn-primary" onclick="saveProduct()">บันทึกข้อมูล</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal ชำระเงิน -->
+<div class="modal fade" id="checkoutModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="fas fa-cash-register me-2"></i> สรุปการชำระเงิน</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <!-- รายการย่อ -->
+                <div class="receipt-items mb-3" id="checkout-items-list">
+                    <!-- รายการสินค้าจะมาแสดงตรงนี้ -->
+                </div>
+                
+                <hr class="border-2">
+                
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="fs-5">ยอดรวมสุทธิ:</span>
+                    <span class="fs-5 fw-bold text-primary" id="checkout-total-display">0.00</span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold text-success">รับเงินมา (บาท)</label>
+                    <input type="number" id="received-amount" class="form-control form-control-lg text-end fw-bold" 
+                           placeholder="0.00" oninput="calculateChange()">
+                </div>
+
+                <div class="bg-light p-3 rounded text-center">
+                    <span class="d-block text-muted">เงินทอน</span>
+                    <h2 class="display-6 fw-bold text-danger" id="change-amount">0.00</h2>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                <button class="btn btn-success px-5 py-2" onclick="confirmPayment()">
+                    <i class="fas fa-check-circle me-1"></i> ยืนยันชำระเงิน
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- สไตล์เพิ่มเติมสำหรับใบเสร็จใน Modal -->
+<style>
+    #checkout-items-list {
+        max-height: 150px;
+        overflow-y: auto;
+        font-size: 0.9rem;
+    }
+    .receipt-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 5px;
+    }
+    #received-amount {
+        font-size: 2rem;
+        color: #198754;
+    }
+</style>
+
+    <!-- Firebase Scripts -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // ฟังก์ชันเปิดหน้าจอชำระเงิน
+window.openCheckout = () => {
+    if (cart.length === 0) {
+        alert("กรุณาเลือกสินค้าก่อนชำระเงิน");
+        return;
+    }
+
+    const listContainer = document.getElementById('checkout-items-list');
+    const totalDisplay = document.getElementById('checkout-total-display');
+    const receivedInput = document.getElementById('received-amount');
+    const changeDisplay = document.getElementById('change-amount');
+
+    // ล้างค่าเก่า
+    listContainer.innerHTML = "";
+    receivedInput.value = "";
+    changeDisplay.innerText = "0.00";
+
+    // แสดงรายการสินค้าใน Modal
+    let total = 0;
+    cart.forEach(item => {
+        const itemTotal = item.price * item.qty;
+        total += itemTotal;
+        listContainer.innerHTML += `
+            <div class="receipt-item">
+                <span>${item.name} x ${item.qty}</span>
+                <span>${itemTotal.toLocaleString()}</span>
+            </div>`;
+    });
+
+    totalDisplay.innerText = total.toLocaleString() + " ฿";
+    totalDisplay.dataset.total = total; // เก็บค่า total ไว้คำนวณ
+
+    // เปิด Modal
+    const myModal = new bootstrap.Modal(document.getElementById('checkoutModal'));
+    myModal.show();
+};
+
+// ฟังก์ชันคำนวณเงินทอน
+window.calculateChange = () => {
+    const total = parseFloat(document.getElementById('checkout-total-display').dataset.total);
+    const received = parseFloat(document.getElementById('received-amount').value) || 0;
+    const changeDisplay = document.getElementById('change-amount');
+
+    const change = received - total;
+    if (change >= 0) {
+        changeDisplay.innerText = change.toLocaleString(undefined, {minimumFractionDigits: 2});
+        changeDisplay.classList.replace('text-danger', 'text-success');
+    } else {
+        changeDisplay.innerText = "เงินไม่พอ";
+        changeDisplay.classList.replace('text-success', 'text-danger');
+    }
+};
+
+// ฟังก์ชันกดยืนยันชำระเงิน
+window.confirmPayment = () => {
+    const total = parseFloat(document.getElementById('checkout-total-display').dataset.total);
+    const received = parseFloat(document.getElementById('received-amount').value) || 0;
+
+    if (received < total) {
+        alert("ยอดเงินที่รับมาไม่เพียงพอ");
+        return;
+    }
+
+    alert("ชำระเงินสำเร็จ! กำลังพิมพ์ใบเสร็จ...");
+    
+    // ล้างตะกร้าสินค้า
+    clearCart();
+    
+    // ปิด Modal
+    const modalElement = document.getElementById('checkoutModal');
+    const modalInstance = bootstrap.Modal.getInstance(modalElement);
+    modalInstance.hide();
+};
+
+        // --- ตั้งค่า Firebase ของคุณตรงนี้ ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyD7Fzw2TqRQTnxEwzS61ETR0X-YzM4vdQg",
+            authDomain: "cafe-3b29e.firebaseapp.com",
+            projectId: "cafe-3b29e",
+            storageBucket: "cafe-3b29e.firebasestorage.app",
+            messagingSenderId: "489447696823",
+            appId: "1:489447696823:web:5c9720f57be7d50d3b2032",
+            measurementId: "G-YJ3C19Y38T"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // --- ระบบ Auth ---
+        window.authGoogle = () => {
+            const provider = new GoogleAuthProvider();
+            signInWithPopup(auth, provider);
+        };
+
+        window.authEmail = () => {
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-pass').value;
+            signInWithEmailAndPassword(auth, email, pass).catch(err => alert(err.message));
+        };
+
+        window.logout = () => signOut(auth);
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                document.getElementById('login-page').classList.add('hidden');
+                document.getElementById('pos-page').classList.remove('hidden');
+                loadProducts();
+            } else {
+                document.getElementById('login-page').classList.remove('hidden');
+                document.getElementById('pos-page').classList.add('hidden');
+            }
+        });
+
+        // --- จัดการสินค้า (CRUD) ---
+        window.saveProduct = async () => {
+            const id = document.getElementById('prod-id').value;
+            const data = {
+                name: document.getElementById('prod-name').value,
+                price: Number(document.getElementById('prod-price').value),
+                img: document.getElementById('prod-img').value || "https://placehold.co/150x100?text=No+Image"
+            };
+
+            if (id) {
+                await updateDoc(doc(db, "cafe", id), data);
+            } else {
+                await addDoc(collection(db, "cafe"), data);
+            }
+            bootstrap.Modal.getInstance(document.getElementById('addModal')).hide();
+        };
+
+        window.deleteProduct = async (id) => {
+            if(confirm('ยืนยันการลบ?')) await deleteDoc(doc(db, "cafe", id));
+        };
+
+        window.editProduct = (id, name, price, img) => {
+            document.getElementById('prod-id').value = id;
+            document.getElementById('prod-name').value = name;
+            document.getElementById('prod-price').value = price;
+            document.getElementById('prod-img').value = img;
+            new bootstrap.Modal(document.getElementById('addModal')).show();
+        };
+
+        // --- Render UI สินค้า ---
+        function loadProducts() {
+            onSnapshot(collection(db, "cafe"), (snapshot) => {
+                const grid = document.getElementById('product-grid');
+                const list = document.getElementById('manage-list');
+                grid.innerHTML = "";
+                list.innerHTML = "";
+
+                snapshot.forEach((docSnap) => {
+                    const p = docSnap.data();
+                    const id = docSnap.id;
+
+                    // UI สำหรับหน้า POS
+                    grid.innerHTML += `
+                        <div class="col">
+                            <div class="card h-100" onclick="addToCart('${p.name}', ${p.price})">
+                                <img src="${p.img}" class="product-img card-img-top">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">${p.name}</h5>
+                                    <p class="text-primary fw-bold">${p.price} ฿</p>
+                                </div>
+                            </div>
+                        </div>`;
+
+                    // UI สำหรับหน้า Manage
+                    list.innerHTML += `
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>${p.name}</strong><br><small>${p.price} ฿</small>
+                            </div>
+                            <div>
+                                <button class="btn btn-sm btn-warning" onclick="editProduct('${id}', '${p.name}', ${p.price}, '${p.img}')"><i class="fas fa-edit"></i></button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteProduct('${id}')"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>`;
+                });
+            });
+        }
+
+        // --- ระบบรถเข็น (Simple Cart) ---
+        let cart = [];
+        window.addToCart = (name, price) => {
+            const index = cart.findIndex(item => item.name === name);
+            if (index > -1) cart[index].qty++;
+            else cart.push({ name, price, qty: 1 });
+            renderCart();
+        };
+
+        window.clearCart = () => { cart = []; renderCart(); };
+
+        function renderCart() {
+            const container = document.getElementById('cart-items');
+            const totalEl = document.getElementById('cart-total');
+            container.innerHTML = "";
+            let total = 0;
+
+            cart.forEach(item => {
+                total += (item.price * item.qty);
+                container.innerHTML += `
+                    <tr>
+                        <td>${item.name} <br> <small class="text-muted">${item.price} x ${item.qty}</small></td>
+                        <td class="text-end fw-bold">${item.price * item.qty}</td>
+                    </tr>`;
+            });
+            totalEl.innerText = total.toLocaleString() + ".00";
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
